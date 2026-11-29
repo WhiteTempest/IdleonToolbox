@@ -5,6 +5,23 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.19',
+    'gameVer': '2.3.561',
+    'date': '28/11/2026',
+    'features': [
+      'Dashboard: shipments, Hole studies and dungeon traits now show one alert each with a count, instead of one icon per item',
+      'Sneaking: each ninja card shows its Jade coins per action, with a breakdown',
+      'Stamps: Page settings can price max level materials as if the Meritocracy stamp or sigil bonus were active'
+    ],
+    'fixes': [
+      'Farming Rank Optimizer: clearer message when Product Doubler already puts every plot at the crop value cap, and Double Petal now counts toward crop value',
+      'Printer: an info icon explains that slot values include the multi, while the game shows them without it',
+      'Laboratory: Purple Tube now uses the same player as the game, so players linked through it and their bonuses show correctly',
+      'Refinery: souls and bars show "-" for printing per hour, like critters, since they cannot be printed',
+      'Fixed talents picked as super talents on your other talent preset not counting toward account-wide bonuses (e.g. Spelunking upgrade costs, lab connection range)'
+    ]
+  },
+  {
     'ver': '4.0.18',
     'gameVer': '2.3.561',
     'date': '27/11/2026',
