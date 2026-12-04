@@ -5,6 +5,25 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.24',
+    'gameVer': '2.3.561',
+    'date': '04/12/2026',
+    'features': [],
+    'fixes': [
+      'Alchemy: liquid per hour now counts each brewing character at the in-game liquid rate instead of their full brew speed',
+      'General: Giant mob chance now shows every Giant killed this week, and its breakdown shows how many made spawns rarer'
+    ]
+  },
+  {
+    'ver': '4.0.23',
+    'gameVer': '2.3.561',
+    'date': '03/12/2026',
+    'features': [
+      'Bubba: the Megaflesh card shows its cost with Rizz emulsified, and the Megaflesh Restart timer can count it. The Poppy respec cost gets its own section'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.22',
     'gameVer': '2.3.561',
     'date': '02/12/2026',
