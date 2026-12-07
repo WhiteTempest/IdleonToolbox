@@ -10,10 +10,14 @@ export const patchNotes = [
     'date': '06/12/2026',
     'features': [
       'Construction: Build rate, Player XP rate, Flaggy rate and Player XP bonus open a breakdown with every character and where their rate comes from',
-      'Sailing: new Optimizer tab suggests island and captain changes, in order, for boat levels, artifacts, captain EXP, clouds or one treasure. Boat cards now say when more speed gives nothing at the current island.'
+      'Sailing: new Optimizer tab suggests island and captain changes, in order, for boat levels, artifacts, captain EXP, clouds or one treasure. Boat cards now say when more speed gives nothing at the current island.',
+      'Menagerie: Boosts and Unlocks show how long until each one is affordable',
+      'Dashboard: new Food rules alert, pick characters and the foods they should have, and get alerted when one has something else equipped'
     ],
     'fixes': [
-      'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on'
+      'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on',
+      'Slab: Original Gamer, Anvil Tab 7, Steam Cap and the Easter and Summer event boxes are no longer marked as unobtainable',
+      'Sailing: the Optimizer keeps your goal and settings when your data updates, and now puts captains from the shelf on boats that have none'
     ]
   },
   {
