@@ -5,6 +5,28 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.29',
+    'gameVer': '2.3.561',
+    'date': '11/12/2026',
+    'features': [
+      'Settings: back up all your site settings to one file and restore them on another device or browser, choosing which groups to restore',
+      'Glimbo: each trade shows how many trades your items can pay for and the max LV they add',
+      'Weekly Bosses: the Battle solver can play any coming week, using your characters as they are today, and each turn on the Weeks tab shows its strength'
+    ],
+    'fixes': [
+      'Arcade Shop: upgrades at Lv 100 show the Cosmic balls cost to Super again'
+    ]
+  },
+  {
+    'ver': '4.0.28',
+    'gameVer': '2.3.561',
+    'date': '09/12/2026',
+    'features': [
+      'Bubbles and Stamps: Prisma only and Exalted only filters'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.27',
     'gameVer': '2.3.561',
     'date': '08/12/2026',
