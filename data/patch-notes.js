@@ -5,6 +5,33 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.31',
+    'gameVer': '2.3.562',
+    'date': '17/12/2026',
+    'features': [
+      'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top'
+    ],
+    'fixes': [
+      'Stamps: the list of next max levels no longer overstates coin costs or stops at three'
+    ]
+  },
+  {
+    'ver': '4.0.30',
+    'gameVer': '2.3.562',
+    'date': '16/12/2026',
+    'features': [
+      'Mining Expansion: new Ore Munchers, Resource Fund and Daily Gifts pages, and Celestial Skulls on the Death Note page',
+      'Dashboard: alerts for unclaimed and unopened daily gifts, affordable muncher and fund upgrades, and a Celestial Skull ready to claim',
+      'Characters: crit damage stops at 5x and the rest goes into damage, as in the game since this update',
+      'Leaderboards: new boards for Ore Muncher ranks, Ore Muncher upgrades and Celestial Skulls',
+      'Wiki: muncher upgrades, fund upgrades and plushies'
+    ],
+    'fixes': [
+      'Mining EXP uses the Mining vote bonus instead of the Cooking one',
+      'Arcade Shop, golden food and construction EXP match what the game really gives for an upgraded Spirit Reindeer, two golden foods with the same bonus, and Sawsaw Salala on logged-out characters'
+    ]
+  },
+  {
     'ver': '4.0.29',
     'gameVer': '2.3.561',
     'date': '11/12/2026',
