@@ -1,3 +1,5 @@
+import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
+
 // Alert data keys that differ from the option controlling them. resolveSettingsTarget reads the
 // key off the alert, so without this the settings link lands on the tracker, not the option.
 export const alertAliases = {
@@ -78,6 +80,16 @@ export const alertMeta = {
       randomEvents: { label: 'No random event done today', group: 'Daily', page: { pathname: '/account/misc/random-events', label: 'Random events' } },
       dailyGift: { label: 'Daily gift not claimed', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
       unopenedGifts: { label: 'Gifts not opened', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
+      hoops: {
+        label: 'Hoops ready to play',
+        help: 'Alerts when the Hoops minigame can be played again. Shows once you have played it at least once.',
+        group: 'Account'
+      },
+      darts: {
+        label: 'Darts ready to play',
+        help: 'Alerts when the Darts minigame can be played again. Shows once you have played it at least once.',
+        group: 'Account'
+      },
       keys: {
         label: 'Keys and tickets ready',
         help: 'Alerts when keys or colosseum tickets have not been picked up for 3 days or more.',
@@ -201,7 +213,8 @@ export const alertMeta = {
     icon: 'afk_targets/Ore_Muncher',
     page: { pathname: '/account/world-1/ore-munchers', label: 'Ore Munchers' },
     options: {
-      affordableUpgrades: { label: 'Muncher upgrades affordable', help: 'Alerts when your storage has the ore for an unlocked upgrade.' }
+      affordableUpgrades: { label: 'Muncher upgrades affordable', help: 'Alerts when your storage has the ore for an unlocked upgrade.' },
+      upgrades: { label: 'Upgrades to skip', foldInto: 'affordableUpgrades', itemIcons: getOreMuncherUpgradeIcons() }
     }
   },
   'account.World 1.resourceFund': {
@@ -226,6 +239,12 @@ export const alertMeta = {
         label: 'Liquid almost full',
         help: 'Alerts when a liquid cauldron is filled to this percent of its capacity.',
         unit: '%',
+        group: 'Cauldrons'
+      },
+      liquidUpgrades: {
+        label: 'Liquid Cap and Rate upgrades',
+        help: 'Alerts when a liquid cauldron holds enough liquid for this many Cap levels or this many Rate levels.',
+        unit: 'levels',
         group: 'Cauldrons'
       },
       vials: { label: 'Vials you can level up', group: 'Vials', page: { pathname: '/account/world-2/vials', label: 'Vials' } },
@@ -436,6 +455,17 @@ export const alertMeta = {
       hatsMissing: { label: 'Owned hats missing from the rack' }
     }
   },
+  'account.World 3.worship': {
+    label: 'Worship',
+    icon: 'data/ClassIcons50',
+    page: { pathname: '/account/world-3/worship', label: 'Worship' },
+    options: {
+      dailyAllQuick: {
+        label: 'Daily All Quick bonus not used',
+        help: 'Alerts until your first All Quick of the day at the MSA. Needs the All Quick All Done research square (K4).'
+      }
+    }
+  },
   'account.World 3.equinox': {
     label: 'Equinox',
     icon: 'data/Quest78',
@@ -508,6 +538,11 @@ export const alertMeta = {
       ribbons: {
         label: 'Ribbon shelf filling up',
         help: 'Alerts when the ribbon shelf has this many empty slots or fewer (28 slots).',
+        page: { query: { t: 'Ribbons' }, label: 'Ribbons' }
+      },
+      ribbonPairs: {
+        label: 'Ribbons ready to combine',
+        help: 'Alerts when your ribbon shelf has two ribbons of the same rank, below Rank 25.',
         page: { query: { t: 'Ribbons' }, label: 'Ribbons' }
       },
       meals: { label: 'Meals ready to level up' },
@@ -751,8 +786,8 @@ export const alertMeta = {
     page: { pathname: '/account/world-6/summoning' },
     options: {
       familiar: {
-        label: 'Familiar upgrade below level',
-        help: 'Alerts while the familiar upgrade is below this level and not maxed.'
+        label: 'Familiar upgrade affordable',
+        help: 'Alerts when you have the white essence for the next Familiar level, up to this level.'
       },
       battleAttempts: { label: 'Battle attempts left', page: { query: { t: 'Battles' }, label: 'Battles' } },
       doublers: { label: 'Upgrade doublers left to place', page: { query: { t: 'Upgrades' }, label: 'Upgrades' } },
@@ -1276,7 +1311,8 @@ export const alertMeta = {
       superTalentLeftToSpend: { label: 'Unspent super talent points' },
       unmaxedTalents: {
         label: 'Talents below max level',
-        help: 'Alerts when a class talent still has talent points left to spend before its max level.'
+        help: 'Alerts when a talent tab has at least this many points you can spend on talents below max level. To skip a talent, tick it under Ignored talents in All Talents settings.',
+        unit: 'points'
       },
       libraryUpgradableTalents: {
         label: 'Talents the library can raise',

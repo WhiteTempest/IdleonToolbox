@@ -5,14 +5,50 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.32',
+    'gameVer': '2.3.562',
+    'date': '18/12/2026',
+    'features': [
+      'Goals: Statue flair goals now show how many of each marble you own and need to reach the target level',
+      'Dashboard: the Ore Munchers alert lets you pick upgrades to skip, and each line names its muncher',
+      'Ore Munchers: locked upgrades show the AFK time until they unlock',
+      'Dashboard: alerts for when the Hoops and Darts minigames are ready to play'
+    ],
+    'fixes': [
+      'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%'
+    ]
+  },
+  {
     'ver': '4.0.31',
     'gameVer': '2.3.562',
     'date': '17/12/2026',
     'features': [
-      'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top'
+      'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top',
+      'Dashboard: new alert for ribbons on your shelf that can be combined, off by default in the Cooking alerts',
+      'Dashboard: the talents below max level alert can wait until a tab has a set number of points to spend',
+      'Sushi Station: Bucks per hour now has a breakdown of every bonus behind it',
+      'Dashboard: new alert for liquids that can pay for a set number of Cap or Rate levels, off by default in the Alchemy alerts',
+      'The Fountain: Coin Fill shows its fill speed with a breakdown',
+      'Royal Armory: collection rate and marble chance now show the bonuses behind them',
+      'Dashboard: the Familiar upgrade alert now shows only when you have the essence for the next level',
+      'Refinery: the Max safe rank breakdown now lists the next ranks and what each one needs from the salt above or your printer',
+      'Goals: Death Note rank goals can target the kills each monster needs for its Celestial Skull',
+      'Bubbles: the table can be sorted by name, level, target and efficiency',
+      'Farming: the Crop tab shows the evo chance for the next crop of each seed',
+      'Dashboard: alert when the daily All Quick bonus at the MSA is not used yet'
     ],
     'fixes': [
-      'Stamps: the list of next max levels no longer overstates coin costs or stops at three'
+      'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
+      'World 5 Gaming: the King Rat crown chance breakdown shows each bonus share of the total',
+      'Dashboard and Refinery: the page no longer freezes when the 3D Printer output is very high',
+      'Dashboard: the better tool alert skips tools that cannot be crafted yet, like the Brimstone ones, and says when a recipe or anvil tab is needed first',
+      'Dashboard: the idle militia alert no longer counts maps your Royal Guardian has not unlocked yet',
+      'Dashboard: the Food rules alert shows an icon for every food that should not be equipped, not just the first one',
+      'Weekly Bosses: the Battle solver finds 5 skull routes it used to miss',
+      'World 3 Buildings: Build speed opens its full breakdown, and each source now shows its share of the total',
+      'The Fountain: Active fill now shows on the Marble and Rubber Ducky bars too',
+      'Leaderboards: Total Green Stacks now matches the greenstack count on the Slab page',
+      'Dashboard: Poppy alerts and timers now count a free reset point respec by default, and say when you need one. Alerts also no longer go missing when all your fish are still banked'
     ]
   },
   {

@@ -328,7 +328,7 @@ const Stamps = () => {
         <PageSettings.Toggle name={'showGained'} label={'Show levels gained'}
                              help={'Each stamp that levelled since your snapshot shows how many levels.'}/>
         <PageSettings.Toggle name={'showMaterial'} label={'Show material under each stamp'}
-                             help={'A stamp at its max level shows the material that raises it: what you own over what it needs.'}/>
+                             help={'A stamp at its max level shows the material that upgrades it: what you own over what it needs.'}/>
       </PageSettings>}
       <PageSummary>
         <StatTile label={'Gilded stamps'} icon={'data/GildedStamp.png'} value={riftFailed ? '-' : formatNum(gildedStamps)}
@@ -450,6 +450,9 @@ const PickLine = ({ sx }) => <Typography variant={'body2'} color={'text.secondar
 
 const noop = () => {};
 
+// A stamp's sentence, filled as the game fills it
+const bonusLine = ({ effect, bonus }) => `+${cleanUnderscore((effect ?? '').replace('+{', gameBonusText(bonus)))}`;
+
 const notFound = ({ level }) => !(level > 0);
 
 const PinButton = ({ stamp, pinned, onToggle, sx }) => <IconButton
@@ -467,7 +470,7 @@ const PinButton = ({ stamp, pinned, onToggle, sx }) => <IconButton
 // way, the sorted heading drops its arrow: with it the two columns outgrew a 360 phone
 const TABLE_SX = {
   '& .detail-list': { pl: '56px', '@media (pointer: coarse)': { pl: '64px' } },
-  '@container (max-width: 859.95px)': { '& th .MuiTableSortLabel-icon': { display: 'none' } }
+  '@container (max-width: 939.95px)': { '& th .MuiTableSortLabel-icon': { display: 'none' } }
 };
 
 // What a raise needs to fit carry capacity, the least of it first: nothing, a reducer (a gilded stamp always does as
@@ -487,7 +490,7 @@ const needOrder = ({ next, counts }) => {
 // The table's columns join by the room round it, the least read last. The sorted one takes the first spot, which a phone
 // keeps beside the name: two columns there outgrow it
 const JOIN_ORDER = ['need', 'level', 'gilded', 'raises', 'material'];
-const JOIN_ROOMS = [460, 560, 660, 860];
+const JOIN_ROOMS = [460, 600, 720, 940];
 const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerUnknown, keepGreenstacks, gildedStamps }) => [
   {
     key: 'name',
@@ -498,11 +501,14 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
       <PinButton stamp={stamp} pinned={isPinned(stamp)} onToggle={togglePin} sx={{ ml: -1, mr: -1.5 }}/>
       <GameIcon src={`data/${stamp.rawName}.png`} size={24} alt={''} frame={stamp.exalted ? 'etc/Exalted_Stamp_Frame.png' : undefined}/>
     </>,
-    render: (stamp) => <Link component={'button'} type={'button'} variant={'body2'} underline={'hover'} data-stamp={stamp.rawName}
-                             color={openName === stamp.rawName ? 'primary' : 'inherit'} sx={{ textAlign: 'left' }}
-                             onClick={() => openStamp(stamp)}>
-      {cleanUnderscore(stamp.displayName)}
-    </Link>
+    render: (stamp) => <Stack sx={{ alignItems: 'flex-start' }}>
+      <Link component={'button'} type={'button'} variant={'body2'} underline={'hover'} data-stamp={stamp.rawName}
+            color={openName === stamp.rawName ? 'primary' : 'inherit'} sx={{ textAlign: 'left' }}
+            onClick={() => openStamp(stamp)}>
+        {cleanUnderscore(stamp.displayName)}
+      </Link>
+      <Typography variant={'caption'} color={'text.secondary'}>{bonusLine(stamp)}</Typography>
+    </Stack>
   },
   {
     key: 'level',
@@ -533,24 +539,24 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
     label: 'Reduction needed',
     sortable: true,
     sortValue: needOrder,
-    info: 'The least that fits the next raise into your best carry capacity. A percent is the stamp reducer. The gilded and reducer settings don\'t change it.',
+    info: 'The least that fits the next max level upgrade into your best carry capacity. A percent is the stamp reducer. The gilded and reducer settings don\'t change it.',
     render: ({ next }) => (next ? needText(next) : null)
   },
   {
     key: 'raises',
-    label: 'Max level raises',
+    label: 'Upgrades without gilded',
     numeric: true,
     sortable: true,
-    info: 'How many times in a row you can raise the max level without gilded stamps, by carry capacity alone. It doesn\'t check the materials or coins you own. Your reducer helps only the first: each raise sets it back to 0%.',
+    info: 'How many times in a row you can upgrade the max level without gilded stamps, by carry capacity alone. It doesn\'t check the materials or coins you own. Your reducer helps only the first: each upgrade sets it back to 0%.',
     value: ({ counts }) => counts.plain,
     render: ({ counts }) => formatNum(counts.plain)
   },
   {
     key: 'gilded',
-    label: 'Raises with gilded',
+    label: 'Upgrades with gilded',
     numeric: true,
     sortable: true,
-    info: `The same, with a gilded stamp on every raise, even if you own fewer.${gildedStamps == null ? '' : ` You have ${formatNum(gildedStamps)}.`}`,
+    info: `The same, with a gilded stamp on every upgrade, even if you own fewer.${gildedStamps == null ? '' : ` You have ${formatNum(gildedStamps)}.`}`,
     value: ({ counts }) => counts.gilded,
     render: ({ counts }) => formatNum(counts.gilded)
   }
@@ -598,7 +604,7 @@ const materialLines = ({ level, maxLevel, itemReq, materialCost, ownedMats, gree
 
 // The preview a mouse gets: the drawer's first part, the stamp's sentence, its state and what its next level costs
 const stampNote = (stamp, { keepGreenstacks, reducerUnknown }) => {
-  const { displayName, level, maxLevel, effect, bonus, state: type, goldCost, materialCost, ownedMats, greenStackOwnedMats,
+  const { displayName, level, maxLevel, state: type, goldCost, materialCost, ownedMats, greenStackOwnedMats,
     hasMoney, itemReq, bestCharacter } = stamp;
   const atMax = level >= maxLevel;
   const owned = (keepGreenstacks ? greenStackOwnedMats : ownedMats) ?? 0;
@@ -609,9 +615,9 @@ const stampNote = (stamp, { keepGreenstacks, reducerUnknown }) => {
       {maxLevel > 0 ? <Typography variant={'body2'} color={'text.secondary'}>
         {formatNum(level, 'level', { max: maxLevel })}</Typography> : null}
     </Box>
-    <Typography variant={'body2'} component={'div'}>{`+${cleanUnderscore((effect ?? '').replace('+{', gameBonusText(bonus)))}`}</Typography>
+    <Typography variant={'body2'} component={'div'}>{bonusLine(stamp)}</Typography>
     {type ? <StatusText status={STATE_TONES[type] ?? 'problem'} wrap>{STATE_LABELS[type]}</StatusText> : null}
-    {level > 0 && !(atMax && reducerUnknown) ? <ItemCard.Section label={atMax ? 'Raise the max level' : 'Next level'}>
+    {level > 0 && !(atMax && reducerUnknown) ? <ItemCard.Section label={atMax ? 'Upgrade the max level' : 'Next level'}>
       {atMax
         ? <ItemCard.Cost icon={`data/${itemReq?.rawName}.png`} iconAlt={cleanUnderscore(itemReq?.name ?? '')}
                          need={materialCost} have={owned}/>
@@ -673,7 +679,7 @@ const boostLine = (boosts, stampName) => {
 // next level costs against what you own, the next levels' costs and each top character's carry capacity
 const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exaltedText, exaltedMulti, vaultBonus, charmBonus }, raises) => {
   const {
-    displayName, level, maxLevel, effect, bonus, gained, state: type, goldCost, materialCost,
+    displayName, level, maxLevel, gained, state: type, goldCost, materialCost,
     bestCharacter, ownedMats, greenStackOwnedMats, hasMoney, itemReq, minReduction
   } = stamp;
   // Below the max level a level costs coins; at it, raising the max costs the material
@@ -685,13 +691,13 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
   return <>
     <Stack gap={1}>
       <Typography variant={'body2'} component={'div'}>
-        {`+${cleanUnderscore((effect ?? '').replace('+{', gameBonusText(bonus)))}`}</Typography>
+        {bonusLine(stamp)}</Typography>
       {boosts.length ? <Typography variant={'body2'} color={'text.secondary'} component={'div'}>
         {boostLine(boosts, cleanUnderscore(displayName))}</Typography> : null}
       {unobtainableStamps[displayName] ? <StatusText status={'locked'}>Unobtainable</StatusText> : null}
       {type ? <StatusText status={STATE_TONES[type] ?? 'problem'} wrap>{STATE_LABELS[type]}</StatusText> : null}
     </Stack>
-    {level > 0 ? <ItemCard.Section label={atMax ? 'Raise the max level' : 'Next level'}>
+    {level > 0 ? <ItemCard.Section label={atMax ? 'Upgrade the max level' : 'Next level'}>
       {costUnknown ? '-' : atMax
         ? <ItemCard.Cost icon={`data/${itemReq?.rawName}.png`} iconAlt={cleanUnderscore(itemReq?.name ?? '')}
                          need={materialCost} have={owned}/>
@@ -706,7 +712,7 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
     {raises.length ? <ItemCard.Section label={'Next max levels'}>
       <NextRaises raises={raises.slice(0, RAISES_SHOWN)}/>
       <Typography variant={'caption'} color={'text.secondary'} component={'div'}>
-        Each cost is for that raise alone, with a gilded stamp and no reducer. Coins cover the levels up to the new max. Each raise uses one gilded stamp and sets your reducer back to 0%.
+        Each cost is for that upgrade alone, with a gilded stamp and no reducer. Coins cover the levels up to the new max. Each upgrade uses one gilded stamp and sets your reducer back to 0%.
       </Typography>
     </ItemCard.Section> : null}
     {level > 0 ? <ItemCard.Section label={'Carry capacity'}>

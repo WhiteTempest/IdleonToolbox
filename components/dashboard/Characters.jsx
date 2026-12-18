@@ -88,6 +88,13 @@ const alertsMap = {
   classSpecific: classSpecificAlerts
 }
 
+const getToolLockNote = (lock) => {
+  if (lock?.anvilTab) return `: craft Anvil Tab ${lock.anvilTab} first`;
+  if (lock?.recipe === 'tasks') return ': unlock its recipe on the Task Board first';
+  if (lock?.recipe === 'drop') return ': its recipe is a monster drop';
+  return '';
+}
+
 const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlertless, onHideAlertless }) => {
   const cards = characters?.map((character, characterIndex) => {
     const {
@@ -158,8 +165,9 @@ const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlert
         <Alert target={'cards.passiveCards'} title={`${name} has a passive card equipped`}
                iconPath={`etc/PassiveCard`}/> : null}
       {trackers?.food && alerts?.food?.offRule ?
-        <Alert target={'food.foodRules'} title={`${name} has food it shouldn't: ${alerts.food.offRule.map(({ name: food }) => cleanUnderscore(food)).join(', ')}`}
-               iconPath={`data/${alerts.food.offRule[0].rawName}`}/> : null}
+        alerts.food.offRule.map(({ name: food, rawName }, index) => <Alert target={'food.foodRules'} key={`food-${rawName}-${index}`}
+          title={`${name} has food it shouldn't: ${cleanUnderscore(food)}`}
+          iconPath={`data/${rawName}`}/>) : null}
       {trackers?.obols && alerts?.obols?.missingObols?.length > 0 ?
         <Alert target={'obols.missingObols'} title={`${name} has ${counted(alerts?.obols?.missingObols?.length, 'empty obol slot')}`}
                iconPath={'data/ObolLocked1'}/> : null}
@@ -257,10 +265,11 @@ const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlert
           iconPath={'data/Libz'}/> : null}
       {trackers?.tools?.checked && alerts?.tools?.length > 0 ? alerts?.tools?.map(({
                                                                                      rawName,
-                                                                                     displayName
+                                                                                     displayName,
+                                                                                     lock
                                                                                    }, index) => (
         <Alert target={'tools'} key={`${character?.name}-${rawName}-${index}`}
-               title={`${cleanUnderscore(character?.name)} can equip ${cleanUnderscore(pascalCase(displayName))}`}
+               title={`${cleanUnderscore(character?.name)} can equip ${cleanUnderscore(pascalCase(displayName))}${getToolLockNote(lock)}`}
                iconPath={`data/${rawName}`}/>
       )) : null}
       {trackers?.crystalCountdown && alerts?.crystalCountdown?.length > 0 ? alerts?.crystalCountdown?.map(({

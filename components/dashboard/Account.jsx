@@ -163,6 +163,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
               {alerts?.General?.etc?.unopenedGifts ?
                 <Alert target={'General.etc.unopenedGifts'} title={`You have ${counted(alerts?.General?.etc?.unopenedGifts, 'unopened gift')}`}
                        iconPath={'data/DG_GiftSmall0'}/> : null}
+              {alerts?.General?.etc?.hoops ?
+                <Alert target={'General.etc.hoops'} title={'The Hoops minigame is ready to play'} iconPath={'data/HoopB'}/> : null}
+              {alerts?.General?.etc?.darts ?
+                <Alert target={'General.etc.darts'} title={'The Darts minigame is ready to play'} iconPath={'data/Quest104'}/> : null}
               {alerts?.General?.etc?.bossRespawns?.map((boss) => <Alert target={'General.etc.bossRespawns'} key={boss}
                 items={[{ key: boss, label: BOSS_RESPAWN_ALERTS[boss].name }]}
                 title={`${BOSS_RESPAWN_ALERTS[boss].name} is up`}
@@ -249,7 +253,7 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                        ariaLabel={`You can afford ${counted(alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length, 'Ore Muncher upgrade')}`}
                        title={<AlertList
                          headline={`You can afford ${counted(alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length, 'Ore Muncher upgrade')}`}
-                         entries={alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.map(({ name }) => ({ key: name, text: cleanUnderscore(name) }))}/>}
+                         entries={alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.map(({ muncher, name }) => ({ key: name, text: `${muncher}: ${cleanUnderscore(name)}` }))}/>}
                        iconPath={'afk_targets/Ore_Muncher'}/> : null}
               {alerts?.['World 1']?.resourceFund?.affordableUpgrades?.length > 0 ?
                 <Alert target={'World 1.resourceFund.affordableUpgrades'}
@@ -263,11 +267,11 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                   iconPath={'etc/KShiny'}/> : null}
               {alerts?.['World 2']?.kangaroo?.fisherooReset ?
                 <Alert target={'World 2.kangaroo.fisherooReset'}
-                  title={'Fisheroo Reset can be upgraded'}
+                  title={`Fisheroo Reset can be upgraded${alerts?.['World 2']?.kangaroo?.fisherooReset === 'respec' ? ' after a reset point respec' : ''}`}
                   iconPath={'etc/KUpga_6'}/> : null}
               {alerts?.['World 2']?.kangaroo?.greatestCatch ?
                 <Alert target={'World 2.kangaroo.greatestCatch'}
-                  title={'Greatest Catch can be upgraded'}
+                  title={`Greatest Catch can be upgraded${alerts?.['World 2']?.kangaroo?.greatestCatch === 'respec' ? ' after a reset point respec' : ''}`}
                   iconPath={'etc/KUpga_11'}/> : null}
               {alerts?.['World 2']?.islands?.unclaimedDays ?
                 <Alert target={'World 2.islands.unclaimedDays'}
@@ -346,6 +350,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                                                                                  title={`${getNumberWithOrdinal(index + 1)} liquid is full`}
                                                                                  iconPath={`data/Liquid${index + 1}_x1`}/>)
                 : null}
+              {alerts?.['World 2']?.alchemy?.liquidUpgrades?.map(({ index, name, cap, rate }) => <Alert target={'World 2.alchemy.liquidUpgrades'}
+                key={`liquid-upgrades-${index}`}
+                title={`${name} can pay for ${[cap > 0 && `Cap +${formatNum(cap)}`, rate > 0 && `Rate +${formatNum(rate)}`].filter(Boolean).join(' or ')}`}
+                iconPath={`data/aJarL${index}`}/>)}
               {alerts?.['World 2']?.postOffice?.dailyShipments?.length > 0
                 ? <Alert target={'World 2.postOffice.dailyShipments'}
                   items={alerts?.['World 2']?.postOffice?.dailyShipments?.map(({ index }) => ({ key: index + 1, label: `shipment #${index + 1}` }))}
@@ -487,6 +495,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     key={`missing-hat-${rawName}-${index}`}
                     title={`${cleanUnderscore(itemName)} is missing from hat rack (${owner})`}
                     iconPath={`data/${rawName}`}/>) : null}
+              {alerts?.['World 3']?.worship?.dailyAllQuick && !failed('research') ?
+                <Alert target={'World 3.worship.dailyAllQuick'}
+                  title={`You haven't used today's boosted All Quick at the MSA (${formatNum(alerts?.['World 3']?.worship?.dailyAllQuick, 'mult')} Souls and EXP)`}
+                  iconPath={'etc/ResGrid_170'}/> : null}
     </>,
     'World 4': <>
               {alerts?.['World 4']?.cooking?.meals?.length > 0
@@ -532,6 +544,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     ? 'Your ribbon shelf is full'
                     : `Your ribbon shelf has ${counted(alerts?.['World 4']?.cooking?.ribbons, 'empty slot')} left`}
                   iconPath={'data/Ribbon0'}/> : null}
+              {alerts?.['World 4']?.cooking?.ribbonPairs > 0 ?
+                <Alert target={'World 4.cooking.ribbonPairs'}
+                  title={`You have ${counted(alerts?.['World 4']?.cooking?.ribbonPairs, 'ribbon pair')} to combine`}
+                  iconPath={'data/Ribbon1'}/> : null}
               {alerts?.['World 4']?.cooking?.mealLadleCost?.count > 0 ?
                 <Alert target={'World 4.cooking.mealLadleCost'}
                   title={`${formatNum(alerts?.['World 4']?.cooking?.mealLadleCost?.count)} meal${alerts?.['World 4']?.cooking?.mealLadleCost?.count > 1 ? 's are' : ' is'} below ${formatGame(alerts?.['World 4']?.cooking?.mealLadleCost?.threshold, 'Big', { whole: true })} ladle${alerts?.['World 4']?.cooking?.mealLadleCost?.threshold === 1 ? '' : 's'} to level up`}
@@ -697,7 +713,7 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                 : null}
               {alerts?.['World 6']?.summoning?.familiar ?
                 <Alert target={'World 6.summoning.familiar'}
-                  title={`Summoning familiar bonus isn't maxed (${formatNum(alerts?.['World 6']?.summoning?.familiar.level)}/${formatNum(alerts?.['World 6']?.summoning?.familiar.maxLvl)})`}
+                  title={`You can afford the next Familiar level (${formatNum(alerts?.['World 6']?.summoning?.familiar.level)}/${formatNum(alerts?.['World 6']?.summoning?.familiar.maxLvl)})`}
                   iconPath={'data/SumUpgIc2'}/> : null}
               {alerts?.['World 6']?.summoning?.battleAttempts ?
                 <Alert target={'World 6.summoning.battleAttempts'}

@@ -6,6 +6,7 @@ import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
 import { ORBLET_UPGRADE_KEYS } from '@parsers/class-specific/royalGuardian';
 import { ATOM_KEYS } from '@parsers/world-3/atomCollider';
 import { bellOptions } from '@utility/migrations';
+import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
 
 export const baseTrackers = {
   version: 82,
@@ -36,6 +37,8 @@ export const baseTrackers = {
           { name: 'randomEvents', checked: true },
           { name: 'dailyGift', checked: true },
           { name: 'unopenedGifts', checked: true },
+          { name: 'hoops', checked: true },
+          { name: 'darts', checked: true },
           { name: 'keys', checked: true },
           {
             name: 'miniBosses',
@@ -132,7 +135,13 @@ export const baseTrackers = {
       },
       oreMunchers: {
         checked: true,
-        options: [{ name: 'affordableUpgrades', checked: true }]
+        options: [
+          { name: 'affordableUpgrades', checked: true },
+          {
+            name: 'upgrades', type: 'array', checked: true,
+            props: { value: Object.fromEntries(Object.keys(getOreMuncherUpgradeIcons()).map((name) => [name, true])), type: 'select' }
+          }
+        ]
       },
       resourceFund: {
         checked: true,
@@ -152,6 +161,12 @@ export const baseTrackers = {
             type: 'input',
             props: { label: 'Liquid percent', value: 90, maxValue: 100, minValue: 0 },
             checked: true
+          },
+          {
+            name: 'liquidUpgrades',
+            type: 'input',
+            props: { label: 'Levels threshold', value: 5, minValue: 1 },
+            checked: false
           },
           { name: 'vials', category: 'vials', checked: true },
           { name: 'vialsAttempts', checked: true },
@@ -259,7 +274,7 @@ export const baseTrackers = {
           },
           { name: 'fisherooReset', checked: true },
           { name: 'greatestCatch', checked: true },
-          { name: 'respecCost', checked: false }]
+          { name: 'respecCost', checked: true }]
       }
     },
     'World 3': {
@@ -330,6 +345,10 @@ export const baseTrackers = {
         checked: true,
         options: [{ name: 'hatsMissing', checked: true }]
       },
+      worship: {
+        checked: true,
+        options: [{ name: 'dailyAllQuick', checked: true }]
+      },
       equinox: {
         checked: true, options: [
           { name: 'bar', checked: true },
@@ -399,6 +418,7 @@ export const baseTrackers = {
             },
             checked: true
           },
+          { name: 'ribbonPairs', checked: false },
           { name: 'meals', checked: true, category: 'meals' },
           { name: 'alertOnlyCookedMeal', checked: false },
           { name: 'cookingMastery', checked: true },
@@ -1029,7 +1049,9 @@ export const baseTrackers = {
       }, {
         name: 'unmaxedTalents',
         checked: true,
-        helperText: 'Alert when a class talent still has talent points left to spend before its max level'
+        type: 'input',
+        props: { label: 'Points threshold', value: 1, minValue: 1 },
+        helperText: 'Alert when a talent tab has at least this many points you can spend on talents below max level'
       }, {
         name: 'libraryUpgradableTalents',
         checked: false,
@@ -1124,8 +1146,8 @@ export const baseTrackers = {
     Clickers: {
       featherRestart: { checked: true, options: [], category: 'Orion' },
       megaFeatherRestart: { checked: true, options: [] },
-      fisherooReset: { checked: true, options: [{ name: 'respecCost', checked: false }], category: 'Poppy' },
-      greatestCatch: { checked: true, options: [{ name: 'respecCost', checked: false }] },
+      fisherooReset: { checked: true, options: [{ name: 'respecCost', checked: true }], category: 'Poppy' },
+      greatestCatch: { checked: true, options: [{ name: 'respecCost', checked: true }] },
       megaFleshRestart: { checked: true, options: [{ name: 'emulsifiedRizz', checked: false }], category: 'Bubba' },
       smokerMax: { checked: true, options: [] },
     },

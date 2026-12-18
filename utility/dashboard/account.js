@@ -2,13 +2,15 @@ import { getArcadeBallsToClaim } from '@parsers/dungeons';
 import { ARCADE_MAX_LEVEL, ARCADE_OMEGA_LEVEL, ARCADE_SUPER_LEVEL, isArcadePlaceholder } from '@parsers/world-2/arcade';
 import { getBuildCost } from '@parsers/world-3/construction';
 import { getIdleShrines } from '@parsers/world-3/shrines';
-import { CAULDRON_INFO, CAULDRONS_MAX_LEVELS, LIQUID_INFO, MAX_VIAL_LEVEL, vialCostsArray } from '@parsers/world-2/alchemy';
+import { CAULDRON_INFO, CAULDRONS_MAX_LEVELS, getDecantLevels, LIQUID_INFO, MAX_VIAL_LEVEL, vialCostsArray } from '@parsers/world-2/alchemy';
 import {
   calcTimeToNextLevel,
   getChipsAndJewels,
   getHighestOverflowingLadle,
   getTotalMealSpeed,
-  maxNumberOfSpiceClicks
+  maxNumberOfSpiceClicks,
+  RIBBON_MAX_RANK,
+  RIBBON_SHELF_SLOTS
 } from '@parsers/world-4/cooking';
 import { cleanUnderscore, getNextCompanionClaim, hoursUntilDailyReset, notateNumber, notateProgress, totalHoursBetweenDates } from '../helpers';
 import { isRiftBonusUnlocked } from '@parsers/world-4/rift';
@@ -41,6 +43,7 @@ import { getLandRank, getProductDoubler, getRanksTotalBonus } from '@parsers/wor
 import { isPast } from 'date-fns';
 import { getIsland } from '@parsers/world-2/islands';
 import { getLegendTalentBonus } from '@parsers/world-7/legendTalents';
+import { getResearchGridBonus } from '@parsers/world-7/research';
 import { isSuperbitUnlocked } from '@parsers/world-5/gaming';
 import { getPetMartGems, getRegistrationNeeds } from '@parsers/world-7/tournament';
 import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
@@ -230,6 +233,16 @@ export const getGeneralAlerts = (account, fields, options, characters, lastUpdat
     }
     if (options?.etc?.unopenedGifts?.checked && account?.dailyGifts?.unopened > 0) {
       etc.unopenedGifts = account.dailyGifts.unopened;
+    }
+    // game: the played flag clears once the cooldown (seconds, counted down offline too) drops below 1
+    const sinceSave = lastUpdated ? Math.max(0, (Date.now() - lastUpdated) / 1000) : 0;
+    const isMinigameReady = (highscore, played, cooldown) => account?.accountOptions?.[highscore] > 0
+      && (account?.accountOptions?.[played] !== 1 || (Number(account?.accountOptions?.[cooldown]) || 0) - sinceSave < 1);
+    if (options?.etc?.hoops?.checked && isMinigameReady(OPT.hoopsHighscore, OPT.hoopsPlayed, OPT.hoopsCooldown)) {
+      etc.hoops = true;
+    }
+    if (options?.etc?.darts?.checked && isMinigameReady(OPT.dartsHighscore, OPT.dartsPlayed, OPT.dartsCooldown)) {
+      etc.darts = true;
     }
     if (options?.etc?.keys?.checked) {
       const overdue = areKeysOverdue(account);
@@ -456,7 +469,7 @@ export const getWorld1Alerts = (account, fields, options, characters) => {
   }
   if (fields?.oreMunchers?.checked && options?.oreMunchers?.affordableUpgrades?.checked) {
     const affordableUpgrades = (account?.oreMunchers?.munchers ?? []).flatMap(({ name: muncher, upgrades }) => upgrades
-      .filter(({ affordable, hasBonus }) => affordable && hasBonus)
+      .filter(({ affordable, hasBonus, name }) => affordable && hasBonus && options?.oreMunchers?.upgrades?.props?.value?.[name] !== false)
       .map(({ name, ore, level }) => ({ muncher, name, ore, level })));
     if (affordableUpgrades.length > 0) alerts.oreMunchers = { affordableUpgrades };
   }
@@ -504,6 +517,21 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
       })).filter(({ current, max }) => max && current >= max * percentage - 5);
       if (liquids.length > 0) {
         alchemy.liquids = liquids
+      }
+    }
+    if (options?.alchemy?.liquidUpgrades?.checked) {
+      const threshold = Math.max(1, Number(options?.alchemy?.liquidUpgrades?.props?.value) || 1);
+      const liquidUpgrades = account?.alchemy?.liquidCauldrons?.map(({ decantCap, decantRate }, index) => {
+        const liquid = Number(account?.alchemy?.liquids?.[index]) || 0;
+        return {
+          index,
+          name: LIQUID_INFO[index]?.displayName,
+          cap: getDecantLevels(decantCap, liquid),
+          rate: getDecantLevels(decantRate, liquid)
+        };
+      })?.filter(({ cap, rate }) => Math.max(cap, rate) >= threshold);
+      if (liquidUpgrades?.length > 0) {
+        alchemy.liquidUpgrades = liquidUpgrades;
       }
     }
     if (options?.alchemy?.sigils?.checked) {
@@ -707,7 +735,7 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
     }
   }
 
-  if (fields?.kangaroo?.checked && account?.accountOptions?.[OPT.kangarooFish] > 0) {
+  if (fields?.kangaroo?.checked && account?.kangaroo?.totalFish > 0) {
     const kangaroo = {};
     if (options?.kangaroo?.shinyThreshold?.checked && account?.kangaroo?.shinyProgress > options?.kangaroo?.shinyThreshold?.props?.value) {
       kangaroo.shinyThreshold = options?.kangaroo?.shinyThreshold?.props?.value;
@@ -719,16 +747,20 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
     // `totalFish` counts the fish banked since the last Poppy visit; the raw counter only moves
     // when the player opens the Poppy menu in game, so it under-reports for days at a time.
     // With the respec option, the cost after Poppy's free respec into the discount spirals (null when it saves nothing)
-    const kangarooCost = (upgrade) => (options?.kangaroo?.respecCost?.checked ? upgrade?.respecCost : null) ?? upgrade?.cost;
-    if (options?.kangaroo?.fisherooReset?.checked && fisherooReset && account?.kangaroo?.totalFish >= kangarooCost(fisherooReset)) {
-      kangaroo.fisherooReset = true;
+    const affordable = (upgrade) => {
+      if (account?.kangaroo?.totalFish >= upgrade?.cost) return 'now';
+      const respecCost = options?.kangaroo?.respecCost?.checked ? upgrade?.respecCost : null;
+      return respecCost != null && account?.kangaroo?.totalFish >= respecCost ? 'respec' : null;
+    };
+    if (options?.kangaroo?.fisherooReset?.checked && fisherooReset && affordable(fisherooReset)) {
+      kangaroo.fisherooReset = affordable(fisherooReset);
     }
     const greatestCatch = account?.kangaroo?.upgrades?.find(({
       unlocked,
       name
     }) => name === 'Greatest_Catch' && unlocked);
-    if (options?.kangaroo?.greatestCatch?.checked && greatestCatch && account?.kangaroo?.totalFish >= kangarooCost(greatestCatch)) {
-      kangaroo.greatestCatch = true;
+    if (options?.kangaroo?.greatestCatch?.checked && greatestCatch && affordable(greatestCatch)) {
+      kangaroo.greatestCatch = affordable(greatestCatch);
     }
     if (Object.keys(kangaroo).length > 0) {
       alerts.kangaroo = kangaroo;
@@ -1014,6 +1046,13 @@ export const getWorld3Alerts = (account, fields, options, characters) => {
       alerts.hatRack = hatRack;
     }
   }
+  if (fields?.worship?.checked && options?.worship?.dailyAllQuick?.checked) {
+    // game: "ResearchStuff:MSA_BonusRewards" (research square K4, All Quick All Done)
+    const bonus = getResearchGridBonus(account, 170, 0);
+    if (bonus >= 1 && account?.accountOptions?.[OPT.msaAllQuickUsedToday] !== 1) {
+      alerts.worship = { dailyAllQuick: 1 + bonus / 100 };
+    }
+  }
   return alerts;
 };
 export const getWorld4Alerts = (account, fields, options, characters) => {
@@ -1114,6 +1153,16 @@ export const getWorld4Alerts = (account, fields, options, characters) => {
       // 0 empty slots is a full shelf and must alert too, so the render checks for a number, not truthiness.
       if (account?.grimoire?.ribbons?.length > 0 && emptySlots?.length <= threshold) {
         cooking.ribbons = emptySlots?.length;
+      }
+    }
+    if (options?.cooking?.ribbonPairs?.checked) {
+      // The game combines two shelf ribbons of the same rank, below the max rank.
+      const rankCounts = (account?.grimoire?.ribbons ?? []).slice(0, RIBBON_SHELF_SLOTS)
+        .filter((rank) => rank > 0 && rank < RIBBON_MAX_RANK)
+        .reduce((counts, rank) => ({ ...counts, [rank]: (counts[rank] ?? 0) + 1 }), {});
+      const pairs = Object.values(rankCounts).reduce((sum, count) => sum + Math.floor(count / 2), 0);
+      if (pairs > 0) {
+        cooking.ribbonPairs = pairs;
       }
     }
     if (options?.cooking?.cookingMastery?.checked) {
@@ -1568,8 +1617,10 @@ export const getWorld6Alerts = (account, fields, options, characters, lastUpdate
     if (doublers?.checked && doublersOwned - appointed > 0) {
       summoning.doublers = Math.round(doublersOwned - appointed);
     }
-    const { level, maxLvl } = account?.summoning?.upgrades?.[0]?.[2] || {};
-    if (familiar?.checked && level < maxLvl && level < familiar?.props?.value) {
+    // Each Familiar level costs 10x the last in white essence, so the alert waits until the next one can be bought
+    const { level, maxLvl, totalCost } = account?.summoning?.upgrades?.[0]?.[2] || {};
+    const whiteEssence = Number(account?.summoning?.essences?.[0]) || 0;
+    if (familiar?.checked && level < maxLvl && level < familiar?.props?.value && whiteEssence >= totalCost) {
       summoning.familiar = { level, maxLvl };
     }
     const { summoningStuff } = account?.summoning;
