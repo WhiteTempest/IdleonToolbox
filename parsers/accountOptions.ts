@@ -156,6 +156,8 @@ export const OPT = {
   summoningHighestEndless: 319,
   printerEventShopDays: 323,
   arcadeCosmicBalls: 324,
+  eventPlays: 325,
+  eventPlaysBoughtToday: 326,
   grimoireBonesCollected: 329,
   grimoireFemurs: 330,
   grimoireRibcages: 331,
@@ -272,4 +274,6 @@ export const OPT = {
   celestialSkullsClaimed: 670,
   // Toward the next Celestial Skull; claiming one empties it
   crystalSkullsFound: 671,
+  // Pet Bonus Token from the 10 day Daily Gifts streak (2.3.564)
+  petBonusToken3Owned: 674,
 } as const;

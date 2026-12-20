@@ -9,7 +9,7 @@ import { bellOptions } from '@utility/migrations';
 import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
 
 export const baseTrackers = {
-  version: 82,
+  version: 83,
   account: {
     General: {
       tasks: {
@@ -39,6 +39,7 @@ export const baseTrackers = {
           { name: 'unopenedGifts', checked: true },
           { name: 'hoops', checked: true },
           { name: 'darts', checked: true },
+          { name: 'eventPlays', checked: false },
           { name: 'keys', checked: true },
           {
             name: 'miniBosses',
@@ -1155,6 +1156,7 @@ export const baseTrackers = {
       greatestCatch: { checked: true, options: [{ name: 'respecCost', checked: true }] },
       megaFleshRestart: { checked: true, options: [{ name: 'emulsifiedRizz', checked: false }], category: 'Bubba' },
       smokerMax: { checked: true, options: [] },
+      dicePriceReset: { checked: false, options: [] },
     },
     'World 3': {
       printer: { checked: true, options: [] },

@@ -105,6 +105,8 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
   const gcLongDuration = nextGreatestCatch > maxTimeValue || gcDuration?.days > 365;
   const cfDuration = getDuration(now, nextMegaFleshRestart);
   const cfLongDuration = nextMegaFleshRestart > maxTimeValue || cfDuration?.days > 365; 
+  const dice = account?.bubba?.run?.dice;
+  const nextDicePriceReset = now + (dice?.priceAtStart ? 0 : (dice?.priceResetSeconds ?? 0) * 1000);
   const smokerMaxQuality = now + (SMOKER_MAX_QUALITY_SECONDS - (account?.bubba?.smokerSeconds ?? 0)) * 1000;
   const bossOption = trackers?.Etc?.minibosses?.options?.find((opt) => opt?.name === 'bosses');
   const bossSelection = bossOption?.checked ? bossOption?.props?.value : null;
@@ -452,6 +454,13 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
           icon={'data/BubbaSmokedmeat4.png'}
           placeholder={'Smoker ready'}
         /> : null}
+        {trackers?.Clickers?.dicePriceReset?.checked && dice?.unlocked ? <TimerRow target="Clickers.dicePriceReset"
+          page={'/account/clickers/bubba'}
+          failed={failed('bubba')}
+          time={nextDicePriceReset}
+          icon={'data/BubbaDice6.png'}
+          placeholder={'Dice ready'}
+        /> : null}
     </>),
     ...inWorld('World 3', !emptyAlerts?.['World 3'] && account?.finishedWorlds?.World2 && <>
         {trackers?.['World 3']?.printer?.checked && account?.finishedWorlds?.World2 ? <TimerRow target="World 3.printer"
@@ -642,7 +651,7 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
 // ends the resets' row rather than a sticky bar of its own: alone on two rows, the resets and the switch floated in space,
 // and nobody needs the switch to follow them down the page.
 const TIMERS_VIEW = { group: 'soonest' };
-const GROUP_OPTIONS = [['soonest', 'By time'], ['world', 'By world']];
+const GROUP_OPTIONS = [['soonest', 'By time'], ['world', 'By group']];
 const HEAD_SX = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 };
 const Etc = ({ characters, account, lastUpdated, trackers, bookAlert, bossAlert }) => {
   const rows = useTimerRows({ characters, account, lastUpdated, trackers, bookAlert, bossAlert });
